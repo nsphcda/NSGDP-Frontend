@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Upload, FileText, MapPin, Scale, Settings, X, Search, Loader2, ArrowLeft, GraduationCap } from "lucide-react";
@@ -12,7 +12,6 @@ import { FormError } from "@/components/forms/form-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HelpTip } from "@/components/ui/help-tip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -100,53 +99,10 @@ export default function UploadDatasetPage() {
   const [contactEmail, setContactEmail] = useState("");
   const [updateFrequency, setUpdateFrequency] = useState("");
 
-  const [prefillTestData, setPrefillTestData] = useState(false);
-  const togglePrefill = (checked: boolean) => {
-    setPrefillTestData(checked);
-    if (checked) {
-      setTitle(`Test Health Dataset ${new Date().getFullYear()} - ${Date.now().toString().slice(-6)}`);
-      setDescription(
-        "Sample dataset used for testing the contributor upload flow and data validation. Contains placeholder health data for Niger State."
-      );
-      setTags(["health", "test", "niger-state"]);
-      setSelectedLGAs(["Minna", "Suleja", "Bida"]);
-      setTemporalCoverageStart("2025-01-01");
-      setTemporalCoverageEnd("2025-12-31");
-      setDiseaseIndicators(["Confirmed cases", "Deaths"]);
-      setMethodology("Facility-based routine reporting via DHIS2");
-      setLimitations("Data may have reporting delays from rural facilities");
-      setResponsibleDept("Disease Surveillance Unit");
-      setContactPerson("Jane Doe");
-      setContactEmail("jane.doe@example.org");
-    } else {
-      setTitle("");
-      setDescription("");
-      setCategoryId("");
-      setTags([]);
-      setSelectedLGAs([]);
-      setTemporalCoverageStart("");
-      setTemporalCoverageEnd("");
-      setDiseaseIndicators([]);
-      setMethodology("");
-      setLimitations("");
-      setResponsibleDept("");
-      setContactPerson("");
-      setContactEmail("");
-    }
-  };
-
   useDraftAutoSave(
     Boolean(title || description || uploadedFiles.length > 0),
     [title, description, uploadedFiles.length]
   );
-
-  // Category IDs are seeded per-environment, so prefill from the first
-  // available category only when test data is explicitly enabled.
-  useEffect(() => {
-    if (prefillTestData && !categoryId && categoriesData?.data?.length) {
-      setCategoryId(categoriesData.data[0].id);
-    }
-  }, [prefillTestData, categoryId, categoriesData]);
 
   // Role guard - only contributor and admin can upload
   // Must be after all hooks
@@ -402,13 +358,6 @@ export default function UploadDatasetPage() {
                 </Link>
               </p>
             </div>
-            <label className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs text-muted-foreground sm:h-10">
-              <Checkbox
-                checked={prefillTestData}
-                onCheckedChange={(checked) => togglePrefill(!!checked)}
-              />
-              Prefill test data
-            </label>
           </div>
         </div>
       </div>
